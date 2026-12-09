@@ -1,0 +1,106 @@
+import java.awt.*;
+import java.awt.event.*;
+import java.net.URI;
+
+public class CreditCardFraudDetection extends Frame {
+    private Label transactionIdLabel, cardNumberLabel, resultLabel;
+    private TextField transactionIdField, cardNumberField;
+    private Button searchButton, mapButton;
+    private TextArea resultArea;
+    private String mapLocation = ""; // Holds the location for mapping
+
+    public CreditCardFraudDetection() {
+        // Setting up the frame
+        setTitle("Credit Card Fraud Detection");
+        setSize(400, 300);
+        setLayout(new FlowLayout());
+
+        // Initialize labels and text fields
+        transactionIdLabel = new Label("Enter Transaction ID:");
+        cardNumberLabel = new Label("Enter Card Number:");
+        resultLabel = new Label("Transaction Details:");
+
+        transactionIdField = new TextField(20);
+        cardNumberField = new TextField(20);
+        resultArea = new TextArea(5, 40);
+        resultArea.setEditable(false);
+
+        // Buttons to initiate fraud detection and view map
+        searchButton = new Button("Check Fraud");
+        mapButton = new Button("View Location on Map");
+        mapButton.setEnabled(false); // Initially disabled
+
+        // Adding components to the frame
+        add(transactionIdLabel);
+        add(transactionIdField);
+        add(cardNumberLabel);
+        add(cardNumberField);
+        add(searchButton);
+        add(mapButton);
+        add(resultLabel);
+        add(resultArea);
+
+        // Button click listener for fraud detection
+        searchButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                // Capture the entered transaction ID and card number
+                String transactionId = transactionIdField.getText();
+                String cardNumber = cardNumberField.getText();
+
+                // Simulate fraud detection (mock data in this case)
+                String[] result = checkFraud(transactionId, cardNumber);
+                resultArea.setText("Fraud Status: " + result[0] + "\n" + 
+                                   "Transaction Location: " + result[1]);
+                mapLocation = result[1];
+
+                // Enable the map button if a valid location is detected
+                mapButton.setEnabled(!mapLocation.equals("Location: Unknown"));
+            }
+        });
+
+        // Button click listener for viewing the location on a map
+        mapButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    // Generate a Google Maps URL for the location
+                    String mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + 
+                                     mapLocation.replace(" ", "+");
+                    Desktop.getDesktop().browse(new URI(mapsUrl));
+                } catch (Exception ex) {
+                    resultArea.setText("Error opening map: " + ex.getMessage());
+                }
+            }
+        });
+
+        // Close the window when the user clicks the close button
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent we) {
+                System.exit(0);
+            }
+        });
+
+        setVisible(true);
+    }
+
+    // Simulate fraud detection based on transaction ID and card number
+    private String[] checkFraud(String transactionId, String cardNumber) {
+        // Check for suspicious transactions and their respective locations
+        if (transactionId.equals("TX12345") && cardNumber.equals("1234567890123456")) {
+            return new String[]{"Fraud detected", "Chennai, Tamil Nadu, India"};
+        } else if (transactionId.equals("TX67890") && cardNumber.equals("9876543210987654")) {
+            return new String[]{"Fraud detected", "Coimbatore, Tamil Nadu, India"};
+        } else if (transactionId.equals("TX11111") && cardNumber.equals("1111111111111111")) {
+            return new String[]{"Fraud detected", "Madurai, Tamil Nadu, India"};
+        } else if (transactionId.equals("TX22222") && cardNumber.equals("2222222222222222")) {
+            return new String[]{"Fraud detected", "Trichy, Tamil Nadu, India"};
+        } else if (transactionId.equals("TX33333") && cardNumber.equals("3333333333333333")) {
+            return new String[]{"Fraud detected", "Salem, Tamil Nadu, India"};
+        } else {
+            return new String[]{"No fraud detected", "Location: Unknown"};
+        }
+    }
+
+    public static void main(String[] args) {
+        new CreditCardFraudDetection();
+    }
+}
